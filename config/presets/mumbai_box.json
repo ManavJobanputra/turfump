@@ -1,0 +1,15 @@
+{
+  "mode": "box",
+  "bowling": "any",
+  "overs": 6,
+  "players": 8,
+  "wide": {"lines": "painted", "above_head": true, "runs": 1, "rebowl": true},
+  "no_ball": {"full_toss_above": "waist", "runs": 1, "rebowl": true},
+  "catches": {"one_tip_one_hand": true, "off_side_net": "not_out", "off_roof": "dead_ball"},
+  "zones": [
+    {"panel": "back_net", "runs": 4},
+    {"panel": "side_net", "runs": 2},
+    {"panel": "roof", "result": "dead_ball"}
+  ],
+  "lbw": false
+}

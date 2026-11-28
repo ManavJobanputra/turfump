@@ -1,0 +1,14 @@
+{
+  "mode": "open",
+  "bowling": "any",
+  "overs": 6,
+  "players": 7,
+  "wide": {"lines": "painted", "above_head": true, "runs": 1, "rebowl": true},
+  "no_ball": {"full_toss_above": "waist", "runs": 1, "rebowl": true, "free_hit": true},
+  "catches": {"one_tip_one_hand": false, "off_side_net": "not_out", "off_roof": "play_on"},
+  "zones": [
+    {"panel": "boundary_ground", "runs": 4},
+    {"panel": "boundary_full", "runs": 6}
+  ],
+  "lbw": false
+}
