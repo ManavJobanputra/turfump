@@ -1,0 +1,14 @@
+{
+  "mode": "box",
+  "bowling": "underarm_compulsory",
+  "overs": 6,
+  "players": 7,
+  "wide": { "lines": "painted", "above_head": true, "runs": 1, "rebowl": true },
+  "no_ball": { "full_toss_above": "waist", "underarm_line": "must_bounce_after", "max_bounces": 2 },
+  "catches": { "one_tip_one_hand": true, "off_side_net": "not_out", "off_roof": "dead_ball" },
+  "zones": [
+    { "panel": "back_net", "runs": 4 },
+    { "panel": "roof", "result": "dead_ball" }
+  ],
+  "lbw": false
+}
