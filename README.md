@@ -17,3 +17,22 @@ The core bet is that box cricket is the easiest cricket to automate: a small enc
 ## Build order
 
 Prove ball tracking with 2 phones on recorded matches first, then scoring assist, then full 4-camera umpiring, then DRS and the agent layer.
+
+## Plan
+
+| # | Section |
+|---|---|
+| 1 | [What the AI has to judge](docs/01-game-rules.md) |
+| 2 | [Competitive landscape](docs/02-competitive-landscape.md) |
+| 3 | [Hardware: where the phones go](docs/03-hardware.md) |
+| 4 | [System architecture](docs/04-architecture.md) |
+| 5 | [CV pipeline](docs/05-cv-pipeline.md) |
+| 6 | [Decision engine](docs/06-decision-engine.md) · [example rule config](config/example-rules.json) |
+| 7 | [DRS phone](docs/07-drs.md) |
+| 8 | [Agentic layer](docs/08-agents.md) |
+| 9 | [Scoreboard and setup UX](docs/09-ux.md) |
+| 10 | [Data and model training](docs/10-data-training.md) |
+| 11 | [Build roadmap](docs/11-roadmap.md) |
+| 12 | [Risks and honest limits](docs/12-risks.md) |
+| 13 | [Business and go-to-market](docs/13-business.md) |
+| – | [Sources](docs/sources.md) |
