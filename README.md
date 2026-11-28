@@ -1,0 +1,19 @@
+# TurfUmp
+
+**AI Umpire for Turf & Underarm Cricket** (ideation plan, 29 Nov 2026)
+
+## TL;DR
+
+Build an Android app that turns 5–6 ordinary phones into an umpire, scorer and DRS for box/turf and underarm cricket: four phones watch the box from fixed angles, one high-speed phone behind the bowler handles reviews, and one phone (or a TV) shows the live score.
+
+The core bet is that box cricket is the easiest cricket to automate: a small enclosed space, a slow underarm tennis ball, fixed camera spots and a short list of house rules.
+
+## Three design rules
+
+1. **Computer vision decides, the AI agents explain.** Every out/not-out call comes from a deterministic rules engine fed by tracking data. LLM agents handle setup, house-rule parsing, disputes, commentary and highlights, but never make a call on their own.
+2. **Every call carries a confidence score.** Low confidence goes to a quick review (DRS phone replay + captains) instead of a confident wrong answer. A wrong "OUT" kills trust faster than a missing feature.
+3. **House rules are configuration, not code.** Every turf plays slightly different rules (one-tip-one-hand, net catches, roof = dead ball), so the rulebook is a JSON config that captains set before the match, in plain Hinglish if they like.
+
+## Build order
+
+Prove ball tracking with 2 phones on recorded matches first, then scoring assist, then full 4-camera umpiring, then DRS and the agent layer.
