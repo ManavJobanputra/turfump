@@ -3,6 +3,8 @@ package com.turfump.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +38,7 @@ import com.turfump.core.engine.Wicket
 import com.turfump.core.engine.WicketKind
 
 /** Big score readable across the box, the call banner, reviews and the human override. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ScoreboardScreen(session: MatchSession, s: SessionState) {
     var overriding by remember { mutableStateOf(false) }
@@ -80,8 +83,8 @@ fun ScoreboardScreen(session: MatchSession, s: SessionState) {
         }
         if (s.message?.startsWith("Demo") == true) {
             Text("Demo deliveries", style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Demo.Kind.entries.forEach { k -> OutlinedButton(onClick = { session.demoDelivery(k) }) { Text(k.label) } }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), modifier = Modifier.fillMaxWidth()) {
+                Demo.Kind.entries.forEach { k -> OutlinedButton(onClick = { session.demoDelivery(k) }) { Text(k.label, maxLines = 1) } }
             }
         }
     }
