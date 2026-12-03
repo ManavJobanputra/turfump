@@ -297,6 +297,9 @@ class MatchSession(private val context: Context) {
         return true
     }
 
+    /** Analysis-image size the calibration taps are measured in, once the camera is bound. */
+    fun analysisSize(): Pair<Int, Int>? = camera?.intrinsics?.let { it.width to it.height }
+
     private fun send(m: Msg) {
         if (_state.value.isHub) onHubMessage(_state.value.myDeviceId, m) else peer?.send(m)
     }
