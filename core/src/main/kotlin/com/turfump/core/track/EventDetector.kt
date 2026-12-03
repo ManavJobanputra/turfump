@@ -15,8 +15,17 @@ sealed class TrackEvent {
     data class PanelHit(override val tNanos: Long, override val pos: Vec3, val panel: Panel) : TrackEvent()
     data class BoundaryCrossed(override val tNanos: Long, override val pos: Vec3) : TrackEvent()
 
-    /** A sharp change in direction away from floor and nets: a bat, pad or body contact. */
-    data class Deflection(override val tNanos: Long, override val pos: Vec3, val angleDeg: Double, val audioConfirmed: Boolean) : TrackEvent()
+    /**
+     * A sharp change in direction away from floor and nets: a bat, pad or body contact.
+     * [speedRatio] is exit speed over entry speed; a bat sends the ball away fast, a pad deadens it.
+     */
+    data class Deflection(
+        override val tNanos: Long,
+        override val pos: Vec3,
+        val angleDeg: Double,
+        val audioConfirmed: Boolean,
+        val speedRatio: Double = 0.0,
+    ) : TrackEvent()
 }
 
 /**
@@ -39,7 +48,18 @@ class EventDetector(
             val before = velocity(track, i - window, i)
             val after = velocity(track, i, i + window)
             val p = track[i].pos
-            val event = classify(track[i].tNanos, p, before, after, audioSpikes)
+            var event = classify(track[i].tNanos, p, before, after, audioSpikes)
+            if (event is TrackEvent.Deflection) {
+                // The window first trips before the impact; slide to the sample with the sharpest turn
+                // so the exit velocity is measured wholly after contact.
+                val best = (i..minOf(i + window, track.size - window - 1))
+                    .mapNotNull { j -> classify(track[j].tNanos, track[j].pos, velocity(track, j - window, j), velocity(track, j, j + window), audioSpikes) as? TrackEvent.Deflection }
+                    .maxByOrNull { it.angleDeg }
+                if (best != null) {
+                    event = best
+                    i = track.indexOfFirst { it.tNanos == best.tNanos }
+                }
+            }
             if (event != null) {
                 events += event
                 i += window // one impact per window
@@ -72,7 +92,7 @@ class EventDetector(
         val angle = Math.toDegrees(acos(cos))
         if (angle < minDeflectionDeg || p.z <= floorTolM + box.ballRadiusM) return null
         val audioHit = audio.any { abs(it - t) <= audioTolNanos }
-        return TrackEvent.Deflection(t, p, angle, audioHit)
+        return TrackEvent.Deflection(t, p, angle, audioHit, sa / sb)
     }
 
     private fun velocity(track: List<TrackPoint>, from: Int, to: Int): Vec3 {
