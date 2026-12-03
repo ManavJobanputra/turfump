@@ -46,3 +46,28 @@ Prove ball tracking with 2 phones on recorded matches first, then scoring assist
 | [`server/`](server) | Optional cloud agent server (Ktor + Claude Opus 5.5): rulebook, commentary and review explanations, each with an offline fallback. It can never change a call. |
 | [`tools/`](tools) | Laptop scripts for roadmap phase 1: track the ball in recorded footage and check phone sync. |
 | [`config/`](config) | Example house-rule config and the three presets as JSON. |
+
+## Build and run
+
+Needs JDK 17 and the Android SDK (platform 35).
+
+```bash
+./gradlew :core:test :server:test          # engine, tracking and agent tests
+./gradlew :app:assembleDebug               # app/build/outputs/apk/debug/app-debug.apk
+```
+
+**Try it without a turf:** install the APK, tap **Try demo**, then use the demo buttons on the scoreboard. Four virtual phones send simulated detections through the real fusion, engine and scorer.
+
+**A real match:** put all phones on one Wi-Fi or hotspot. One phone taps **Create match** and shows a QR; the others scan it. Assign roles, set the box measurements and rules, both captains approve, then each camera phone taps the stump bases and crease ends to calibrate.
+
+**Cloud agents (optional):**
+
+```bash
+export ANTHROPIC_API_KEY=...               # without it the server uses the offline agents
+TURFUMP_SERVER_TOKEN=change-me ./gradlew :server:run
+./gradlew :app:assembleDebug -Pturfump.agentServerUrl=http://<laptop-ip>:8080
+```
+
+## Status
+
+Everything above builds and its unit tests pass, including an end-to-end hub test with simulated phones. Not yet done: testing on real phones at a real turf, a trained TrackNet model (the app falls back to colour + motion detection), a pose model, and the clip-level replay overlay on the scoreboard. Start with the [roadmap](docs/11-roadmap.md): record real matches first.
