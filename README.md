@@ -36,3 +36,13 @@ Prove ball tracking with 2 phones on recorded matches first, then scoring assist
 | 12 | [Risks and honest limits](docs/12-risks.md) |
 | 13 | [Business and go-to-market](docs/13-business.md) |
 | – | [Sources](docs/sources.md) |
+
+## Code layout
+
+| Module | What's in it |
+|---|---|
+| [`core/`](core) | Plain Kotlin, no Android: rule configs and presets, camera calibration and triangulation, multi-phone track fusion, bounce/net/bat detection, the deterministic decision engine with confidence scores, the scorer, clock sync, the phone↔hub protocol, role assignment, the hub pipeline, offline agents and a ball simulator. |
+| [`app/`](app) | Android app (Kotlin, Jetpack Compose, CameraX, LiteRT): QR join, roles, rule card, tap-to-calibrate, camera detection, audio spikes, hub server, UDP clock sync, DRS high-speed recorder, scoreboard with reviews and overrides, and a demo mode. |
+| [`server/`](server) | Optional cloud agent server (Ktor + Claude Opus 5.5): rulebook, commentary and review explanations, each with an offline fallback. It can never change a call. |
+| [`tools/`](tools) | Laptop scripts for roadmap phase 1: track the ball in recorded footage and check phone sync. |
+| [`config/`](config) | Example house-rule config and the three presets as JSON. |
