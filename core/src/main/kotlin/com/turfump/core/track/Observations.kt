@@ -33,7 +33,8 @@ data class TrackQuality(val coverage: Double, val meanViews: Double, val meanErr
                 meanViews > 0 -> 0.6
                 else -> 0.0
             }
-            val errorFactor = 1.0 / (1.0 + meanErrorPx / 8.0)
+            val e = meanErrorPx / 8.0
+            val errorFactor = 1.0 / (1.0 + e * e)
             return (coverage * viewFactor * (0.5 + 0.5 * errorFactor)).coerceIn(0.0, 1.0)
         }
 
