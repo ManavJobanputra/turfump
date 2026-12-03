@@ -18,3 +18,4 @@ rootProject.name = "turfump"
 
 include(":core")
 include(":server")
+include(":app")

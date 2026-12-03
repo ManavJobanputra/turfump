@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.TurfUmp" parent="android:Theme.Material.NoActionBar" />
+</resources>
