@@ -79,4 +79,12 @@ class HubCoordinatorTest {
         assertEquals("DRS review", h.match.balls(0)[0].override)
         assertEquals("NO REVIEWS LEFT", (h.requestReview(1).single() as Msg.Score).banner)
     }
+
+    @Test
+    fun `ball dead with nothing tracked does not add a ball`() {
+        val h = hub()
+        val out = h.handle(Msg.BallDeadSignal(5))
+        assertEquals("NO DELIVERY SEEN", (out.single() as Msg.Score).banner)
+        assertEquals(0, h.match.balls(0).size)
+    }
 }

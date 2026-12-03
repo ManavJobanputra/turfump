@@ -110,6 +110,8 @@ class HubCoordinator(
 
     private fun finishDelivery(): List<Msg> {
         if (match.result() != com.turfump.core.score.ResultKind.IN_PROGRESS) return listOf(score("MATCH OVER"))
+        // A stray "ball dead" with nothing tracked must not add a ball to the over.
+        if (observations.isEmpty() && external.isEmpty()) return listOf(score("NO DELIVERY SEEN"))
         val record = buildRecord(observations.toList(), external.toList(), audio.toList(), runsFrom(external))
         val verdict = engine.decide(record, coverage(), match.freeHitNext())
         val innings = match.innings
