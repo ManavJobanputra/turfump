@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "turfump"
 
 include(":core")
+include(":server")
