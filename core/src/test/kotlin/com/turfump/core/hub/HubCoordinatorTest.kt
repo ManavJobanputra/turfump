@@ -72,12 +72,23 @@ class HubCoordinatorTest {
     fun `review uses up a review and re-decides from the DRS track`() {
         val h = hub()
         bowl(h, vy = -1.5)
-        val req = h.requestReview(1).single()
-        assertTrue(req is Msg.ClipRequest)
+        h.handle(Msg.Calibration(cams.getValue(Role.CAM3_BEHIND_STRIKER).copy(id = "drs"), Role.DRS, 1.0))
+        val req = h.requestReview(1)
+        assertTrue(req.first() is Msg.ClipRequest)
         val out = h.handle(Msg.ClipTrack(1, emptyList()))
-        assertTrue(out.filterIsInstance<Msg.VerdictMsg>().single().reason.startsWith("Review:"))
+        assertTrue(out.filterIsInstance<Msg.VerdictMsg>().single().reason.startsWith("Review"))
         assertEquals("DRS review", h.match.balls(0)[0].override)
         assertEquals("NO REVIEWS LEFT", (h.requestReview(1).single() as Msg.Score).banner)
+    }
+
+    @Test
+    fun `review without a DRS phone is re-checked at once`() {
+        val h = hub()
+        bowl(h, vy = -1.5)
+        val out = h.requestReview(1)
+        assertTrue(out.none { it is Msg.ClipRequest })
+        assertTrue(out.filterIsInstance<Msg.VerdictMsg>().single().reason.startsWith("Review (main cameras)"))
+        assertEquals("Review (main cameras)", h.match.balls(0)[0].override)
     }
 
     @Test

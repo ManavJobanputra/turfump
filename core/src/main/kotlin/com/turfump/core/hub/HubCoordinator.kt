@@ -61,7 +61,7 @@ class HubCoordinator(
         is Msg.AudioSpike -> { audio += msg.tNanos; emptyList() }
         is Msg.Batter -> { batter = msg.pose; emptyList() }
         is Msg.BallDeadSignal -> finishDelivery()
-        is Msg.ClipTrack -> review(msg.deliveryId, msg.observations)
+        is Msg.ClipTrack -> review(msg.deliveryId, msg.observations, fromDrs = true)
         is Msg.Override -> override(msg.deliveryId, msg.verdict, msg.reason)
         else -> emptyList()
     }
@@ -120,12 +120,10 @@ class HubCoordinator(
         history[id] = Triple(innings, index, record)
         observations.clear(); external.clear(); audio.clear()
         val out = mutableListOf<Msg>(Msg.VerdictMsg(id, verdict, com.turfump.core.agents.ReviewExplainer.explain(verdict)))
-        if (verdict.needsReview) {
-            val t0 = record.track.firstOrNull()?.tNanos ?: 0
-            val t1 = record.track.lastOrNull()?.tNanos ?: 0
-            out += Msg.ClipRequest(id, t0 - 500_000_000, t1 + 500_000_000)
-        }
         out += score(verdict.banner(), verdict)
+        // A close call goes to the DRS phone automatically; without one it stays "check pending"
+        // until a captain reviews or a human overrides.
+        if (verdict.needsReview && Role.DRS in online) out += clipOrRecheck(id, record)
         return out
     }
 
@@ -133,12 +131,21 @@ class HubCoordinator(
     fun requestReview(deliveryId: Int): List<Msg> {
         val (_, _, record) = history[deliveryId] ?: return emptyList()
         if (!match.useReview()) return listOf(score("NO REVIEWS LEFT"))
-        val t0 = record.track.firstOrNull()?.tNanos ?: 0
-        val t1 = record.track.lastOrNull()?.tNanos ?: 0
-        return listOf(Msg.ClipRequest(deliveryId, t0 - 500_000_000, t1 + 500_000_000))
+        return clipOrRecheck(deliveryId, record)
     }
 
-    private fun review(id: Int, clip: List<BallObservation>): List<Msg> {
+    /**
+     * Asks the DRS phone for its high-speed track. With no DRS phone online the review is
+     * re-checked straight away from the main cameras, so it never waits on a phone that isn't there.
+     */
+    private fun clipOrRecheck(id: Int, record: DeliveryRecord): List<Msg> {
+        if (Role.DRS !in online) return review(id, emptyList(), fromDrs = false)
+        val t0 = record.track.firstOrNull()?.tNanos ?: 0
+        val t1 = record.track.lastOrNull()?.tNanos ?: 0
+        return listOf(Msg.ClipRequest(id, t0 - 500_000_000, t1 + 500_000_000), score("CHECKING REVIEW"))
+    }
+
+    private fun review(id: Int, clip: List<BallObservation>, fromDrs: Boolean): List<Msg> {
         val (innings, index, old) = history[id] ?: return emptyList()
         val externals = old.events.filter {
             it !is DeliveryEvent.Bounce && it !is DeliveryEvent.PanelHit && it !is DeliveryEvent.BatContact &&
@@ -149,9 +156,10 @@ class HubCoordinator(
         val reprojected = old.track.flatMap { tp -> cameras.values.mapNotNull { cam -> cam.project(tp.pos)?.let { BallObservation(cam.id, tp.tNanos, it.x, it.y, 0.8) } } }
         val record = buildRecord(reprojected + clip, externals, emptyList(), old.runsCompleted).copy(batter = old.batter)
         val verdict = engine.decide(record, coverage())
-        match.override(innings, index, verdict.copy(needsReview = false), "DRS review")
+        match.override(innings, index, verdict.copy(needsReview = false), if (fromDrs) "DRS review" else "Review (main cameras)")
         history[id] = Triple(innings, index, record)
-        return listOf(Msg.VerdictMsg(id, verdict, "Review: " + com.turfump.core.agents.ReviewExplainer.explain(verdict)), score("REVIEW: " + verdict.copy(needsReview = false).banner()))
+        val source = if (fromDrs) "Review (DRS): " else "Review (main cameras): "
+        return listOf(Msg.VerdictMsg(id, verdict, source + com.turfump.core.agents.ReviewExplainer.explain(verdict)), score("REVIEW: " + verdict.copy(needsReview = false).banner()))
     }
 
     private fun override(id: Int, verdict: Verdict, reason: String): List<Msg> {
